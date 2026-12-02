@@ -35,8 +35,12 @@ public class ShiftPlanFixed {
 
         List<Brigade> onTheLimit = new ArrayList<>();
         onTheLimit.add(new Brigade("Орлов", 10.0, true));
+        String orlovPlan = make(onTheLimit, 1);
         check("ровно 10 часов не считаются переработкой",
-                "Орлов; ".equals(make(onTheLimit, 1)));
+                "Орлов; ".equals(orlovPlan));
+        String written = Files.readString(Path.of("наряд.txt"), StandardCharsets.UTF_8);
+        check("файл наряда записан и закрыт, текст совпадает с результатом",
+                orlovPlan.equals(written));
 
         check("если бригад меньше, чем запрошено, это IllegalArgumentException",
                 throwsIllegalArgument(issuedSample, 3));
@@ -44,10 +48,6 @@ public class ShiftPlanFixed {
                 throwsIllegalArgument(List.of(new Brigade("Новиков", -1.0, true)), 1));
         check("отрицательное число мест в наряде отклоняется",
                 throwsIllegalArgument(sameAsLegacy, -1));
-
-        String written = Files.readString(Path.of("наряд.txt"), StandardCharsets.UTF_8);
-        check("файл наряда записан и закрыт, текст совпадает с результатом",
-                "Орлов; ".equals(written));
 
         finishChecks();
     }
