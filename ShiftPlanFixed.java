@@ -43,11 +43,12 @@ public class ShiftPlanFixed {
                 orlovPlan.equals(written));
 
         check("если бригад меньше, чем запрошено, это IllegalArgumentException",
-                throwsIllegalArgument(issuedSample, 3));
+                throwsIllegalArgument(issuedSample, 3, "подходящих бригад"));
         check("отрицательные часы отклоняются",
-                throwsIllegalArgument(List.of(new Brigade("Новиков", -1.0, true)), 1));
+                throwsIllegalArgument(List.of(new Brigade("Новиков", -1.0, true)), 1,
+                        "часы смены не могут быть отрицательными"));
         check("отрицательное число мест в наряде отклоняется",
-                throwsIllegalArgument(sameAsLegacy, -1));
+                throwsIllegalArgument(sameAsLegacy, -1, "число бригад в наряде не может быть отрицательным"));
 
         finishChecks();
     }
@@ -97,11 +98,12 @@ public class ShiftPlanFixed {
         }
     }
 
-    static boolean throwsIllegalArgument(List<Brigade> brigades, int requiredBrigades) {
+    static boolean throwsIllegalArgument(List<Brigade> brigades, int requiredBrigades, String expectedText) {
         try {
             make(brigades, requiredBrigades);
         } catch (IllegalArgumentException exception) {
-            return true;
+            String message = exception.getMessage();
+            return message != null && message.contains(expectedText);
         }
         return false;
     }
